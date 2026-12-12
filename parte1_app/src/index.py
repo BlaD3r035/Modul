@@ -5,6 +5,7 @@ from func.conversions import conversions
 from func.prints import prints as pr
 from func.verify import verify
 conv = [] # (decimal,binary,octal,hexadecimal)
+BASE_NAMES = {2: "binary", 8: "octal", 10: "decimal", 16: "hexadecimal"}
 
 def clearConsole():
     os.system('cls' if os.name == 'nt' else 'clear')
@@ -12,17 +13,20 @@ def clearConsole():
 def calculate(base: int):
     clearConsole()
     print("Write your number below")
-    str_num = input()
-    
-    if(not verify.verifyNumType(str_num,base)):
-        clearConsole()
-        print("Not a valid number...")
-        time.sleep(1)
-        return calculate(base)
+    str_num = input().strip()
     
     if(not verify.verifyNoNegOrDec(str_num)):
         clearConsole()
         print("No negative or decimal numbers (eg., 1.234) are allowed...")
+        time.sleep(1)
+        return calculate(base)
+
+    if(not verify.verifyNumType(str_num,base)):
+        clearConsole()
+        if(str_num == ""):
+            print("The number can't be empty...")
+        else:
+            print(f"Invalid symbol '{verify.invalidSymbol(str_num,base)}' for base {BASE_NAMES[base]}...")
         time.sleep(1)
         return calculate(base)
     
@@ -41,12 +45,13 @@ Binary = {binary}
 Octal = {octal}
 Hexadecimal = {hexa}
 """)
+    conv.append((decimal,binary,octal,hexa))
     print()
     r = ""
     while (r.upper() != "Y" and r.upper() != "N"):
         r = input("would you like to review all steps from decimal to binary? (y,n)")
 
-    if(r == "N"): return
+    if(r.upper() == "N"): return
 
     steps, rSteps = conversions.decimalTo(decimal,2)[1:]
     print(f"{decimal} to Binary:")
@@ -59,7 +64,6 @@ Hexadecimal = {hexa}
     print("Result: " + binary)
 
     input("Press enter to continue...")
-    conv.append((decimal,binary,octal,hexa))
 
     
 
@@ -89,6 +93,7 @@ def init():
 
         if(opt == 5):
             clearConsole()
+            print(f"Conversions made: {len(conv)}")
             print("Last conversions:")
             for conversion in conv:
                 print()

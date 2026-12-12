@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conversor de bases numéricas</title>
+<style>
+  :root {
+    --bg: #0f172a; --card: #1e293b; --line: #334155; --text: #e2e8f0; --muted: #94a3b8;
+    --accent: #38bdf8; --accent-d: #0284c7; --ok: #4ade80; --err: #f87171;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; background: radial-gradient(circle at top, #1e293b, var(--bg) 60%);
+    color: var(--text); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+    display: flex; flex-direction: column; align-items: center; padding: 24px 16px;
+  }
+  header { width: 100%; max-width: 640px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+  h1 { font-size: 1.25rem; margin: 0; letter-spacing: .5px; }
+  h1 span { color: var(--accent); }
+  h2 { margin: 0 0 4px; font-size: 1.15rem; }
+  p.sub { margin: 0 0 18px; color: var(--muted); }
+  .card { width: 100%; max-width: 640px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 24px; box-shadow: 0 10px 30px #0006; }
+  select, input {
+    background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 10px;
+    padding: 10px 12px; font: inherit;
+  }
+  input { width: 100%; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 1.1rem; }
+  select:focus, input:focus { outline: 2px solid var(--accent); border-color: transparent; }
+  button {
+    background: var(--accent); color: #082f49; border: 0; border-radius: 10px; padding: 10px 18px;
+    font: inherit; font-weight: 600; cursor: pointer; transition: transform .1s, background .15s;
+  }
+  button:hover { background: #7dd3fc; } button:active { transform: scale(.97); }
+  button.ghost { background: transparent; color: var(--text); border: 1px solid var(--line); }
+  button.ghost:hover { background: #ffffff0f; }
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 14px; }
+  .base { text-align: left; background: var(--bg); color: var(--text); border: 1px solid var(--line); padding: 14px; }
+  .base:hover { border-color: var(--accent); background: #0b1224; }
+  .base b { display: block; text-transform: capitalize; font-size: 1.05rem; }
+  .base small { color: var(--muted); font-family: ui-monospace, Menlo, monospace; }
+  .row { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+  .err { color: var(--err); background: #f8717114; border: 1px solid #f8717155; border-radius: 10px; padding: 10px 12px; margin-top: 12px; }
+  table { width: 100%; border-collapse: collapse; margin: 6px 0 4px; }
+  td { padding: 10px 6px; border-bottom: 1px solid var(--line); }
+  td:first-child { color: var(--muted); text-transform: capitalize; width: 40%; }
+  td:last-child { font-family: ui-monospace, Menlo, monospace; font-size: 1.1rem; word-break: break-all; }
+  .ask { margin-top: 18px; padding-top: 16px; border-top: 1px dashed var(--line); }
+  ol.steps { font-family: ui-monospace, Menlo, monospace; padding-left: 28px; color: var(--muted); }
+  ol.steps b { color: var(--text); }
+  .final { color: var(--ok); font-family: ui-monospace, Menlo, monospace; word-break: break-all; }
+  ul.hist { list-style: none; margin: 0; padding: 0; }
+  ul.hist li { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); font-family: ui-monospace, Menlo, monospace; font-size: .92rem; }
+  ul.hist li span { color: var(--muted); }
+  ul.hist button { padding: 4px 10px; }
+  .big { font-size: 2.6rem; font-weight: 700; color: var(--accent); line-height: 1; }
+  .hidden { display: none; }
+  @media (max-width: 480px) { .grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Conversor de <span>bases</span></h1>
+  <label>Usuario
+    <select id="user">
+      <option value="ficha-ana">Ana</option>
+      <option value="ficha-beto">Beto</option>
+    </select>
+  </label>
+</header>
+
+<!-- Menú (RF-01, RF-02) -->
+<section id="menu" class="card">
+  <h2>¡Bienvenido!</h2>
+  <p class="sub">Elige la base en la que está escrito tu número (0 a 1.000.000).</p>
+  <div class="grid" id="bases"></div>
+  <button class="ghost" id="exit">Salir</button>
+  <div class="err hidden" id="menu-err"></div>
+</section>
+
+<!-- Número (RF-03 a RF-08) -->
+<section id="input" class="card hidden">
+  <h2>Número en base <span id="in-base"></span></h2>
+  <p class="sub">Símbolos permitidos: <b id="in-syms"></b></p>
+  <input id="num" placeholder="Escribe tu número" autocomplete="off" spellcheck="false">
+  <div class="err hidden" id="in-err"></div>
+  <div class="row">
+    <button id="go">Convertir</button>
+    <button class="ghost" id="back">Volver al menú</button>
+  </div>
+</section>
+
+<!-- Resultado y pasos (RF-11 a RF-16) -->
+<section id="result" class="card hidden">
+  <h2>Resultado</h2>
+  <p class="sub" id="res-sub"></p>
+  <table id="res-table"></table>
+  <div class="ask" id="ask">
+    <p>¿Quieres ver el procedimiento de divisiones sucesivas de decimal a binario?</p>
+    <div class="row">
+      <button id="yes">Sí</button>
+      <button class="ghost" id="no">No</button>
+    </div>
+  </div>
+  <div id="steps" class="hidden"></div>
+  <div class="row"><button id="again">Volver al menú</button></div>
+  <div class="err hidden" id="res-err"></div>
+</section>
+
+<!-- Salida (RF-17) -->
+<section id="bye" class="card hidden">
+  <h2>¡Hasta luego!</h2>
+  <p class="sub">Conversiones realizadas en esta sesión</p>
+  <div class="big" id="total">0</div>
+  <ul class="hist" id="hist"></ul>
+  <div class="row"><button id="restart">Empezar de nuevo</button></div>
+</section>
+
+<script>
+const API = "http://127.0.0.1:8000";
+const $ = id => document.getElementById(id);
+const views = ["menu", "input", "result", "bye"];
+let base = null, conv = null;
+
+function show(view) { views.forEach(v => $(v).classList.toggle("hidden", v !== view)); }
+function setErr(id, msg) { $(id).textContent = msg || ""; $(id).classList.toggle("hidden", !msg); }
+
+// Envía una petición a la API con la ficha del usuario elegido.
+async function api(method, path, body) {
+  const opts = { method, headers: { Authorization: "Bearer " + $("user").value } };
+  if (body) { opts.headers["Content-Type"] = "application/json"; opts.body = JSON.stringify(body); }
+  try {
+    const res = await fetch(API + path, opts);
+    const text = await res.text();
+    return { ok: res.ok, status: res.status, data: text ? JSON.parse(text) : null };
+  } catch {
+    return { ok: false, status: 0, data: { error: "No se pudo conectar con la API en " + API } };
+  }
+}
+
+async function loadBases() {
+  const r = await api("GET", "/bases");
+  $("bases").innerHTML = "";
+  if (!r.ok) return setErr("menu-err", r.data.error);
+  setErr("menu-err");
+  r.data.forEach(b => {
+    const btn = document.createElement("button");
+    btn.className = "base";
+    btn.innerHTML = `<b>${b.nombre}</b><small>base ${b.base} · ${b.simbolos.length > 10 ? "0-9, A-F" : b.simbolos[0] + "-" + b.simbolos.at(-1)}</small>`;
+    btn.onclick = () => { base = b; $("in-base").textContent = b.nombre; $("in-syms").textContent = b.simbolos.split("").join(" "); $("num").value = ""; setErr("in-err"); show("input"); $("num").focus(); };
+    $("bases").appendChild(btn);
+  });
+}
+
+async function convert() {
+  const r = await api("POST", "/conversiones", { base: base.nombre, numero: $("num").value });
+  if (!r.ok) return setErr("in-err", r.data.error);   // error de validación: se vuelve a pedir el número
+  conv = r.data;
+  $("res-sub").textContent = `${conv.numero} en base ${conv.base} vale:`;
+  $("res-table").innerHTML = ["decimal", "binaria", "octal", "hexadecimal"]
+    .map(k => `<tr><td>${k}</td><td>${conv[k]}</td></tr>`).join("");
+  $("ask").classList.remove("hidden"); $("steps").classList.add("hidden"); setErr("res-err");
+  show("result");
+}
+
+async function showSteps() {
+  const r = await api("GET", `/conversiones/${conv.id}/pasos`);
+  if (!r.ok) return setErr("res-err", r.data.error);
+  const d = r.data;
+  $("ask").classList.add("hidden");
+  $("steps").innerHTML = d.pasos.length
+    ? `<p class="sub">${d.decimal} a binario:</p><ol class="steps">${d.pasos.map(p =>
+        `<li>${p.dividendo} / ${p.divisor} = <b>${p.cociente}</b>, residuo <b>${p.residuo}</b></li>`).join("")}</ol>
+       <p>Residuos de abajo hacia arriba: <span class="final">${d.residuos.join(" - ")}</span></p>
+       <p>Resultado: <span class="final">${d.resultado}</span></p>`
+    : `<p>El valor es 0: el resultado es directamente <span class="final">0</span>, sin divisiones.</p>`;
+  $("steps").classList.remove("hidden");
+}
+
+async function exitApp() {
+  const [s, list] = await Promise.all([api("GET", "/sesion"), api("GET", "/conversiones")]);
+  if (!s.ok) return setErr("menu-err", s.data.error);
+  $("total").textContent = s.data.total;
+  renderHist(list.data || []);
+  show("bye");
+}
+
+function renderHist(list) {
+  $("hist").innerHTML = list.map(c => `<li>
+      <div>${c.numero} <span>(${c.base})</span><br><span>dec ${c.decimal} · bin ${c.binaria} · oct ${c.octal} · hex ${c.hexadecimal}</span></div>
+      <button class="ghost" data-id="${c.id}" title="Quitar del historial">✕</button></li>`).join("")
+    || `<li><span>Sin conversiones en el historial.</span></li>`;
+  $("hist").querySelectorAll("button").forEach(b => b.onclick = async () => {
+    await api("DELETE", "/conversiones/" + b.dataset.id);   // el total de la sesión no cambia
+    renderHist((await api("GET", "/conversiones")).data || []);
+  });
+}
+
+$("go").onclick = convert;
+$("num").onkeydown = e => { if (e.key === "Enter") convert(); };
+$("back").onclick = $("again").onclick = $("restart").onclick = () => { show("menu"); loadBases(); };
+$("yes").onclick = showSteps;
+$("no").onclick = () => $("ask").classList.add("hidden");
+$("exit").onclick = exitApp;
+$("user").onchange = () => { show("menu"); loadBases(); };
+
+loadBases();
+</script>
+</body>
+</html>
