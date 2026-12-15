@@ -1,10 +1,9 @@
-# main code (only main menu,flow. Allocate functions in func folder  ) 
 import os
 import time
 from func.conversions import conversions
 from func.prints import prints as pr
 from func.verify import verify
-conv = [] # (decimal,binary,octal,hexadecimal)
+conv = []
 BASE_NAMES = {2: "binary", 8: "octal", 10: "decimal", 16: "hexadecimal"}
 
 def clearConsole():
@@ -67,8 +66,7 @@ Hexadecimal = {hexa}
 
     
 
-
-# main menu and program root
+# menú
 def init():
     while(True):
         clearConsole()
