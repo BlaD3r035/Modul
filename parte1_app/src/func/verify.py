@@ -3,7 +3,6 @@ SYMBOLS = {2: "01", 8: "01234567", 10: "0123456789", 16: "0123456789ABCDEF"}
 class verify:
     @staticmethod
     def invalidSymbol(n: str, base: int):
-        # first symbol of n that does not belong to the base (None if all do)
         for symbol in n.strip().upper():
             if symbol not in SYMBOLS[base]:
                 return symbol
