@@ -1,10 +1,11 @@
 # Plan de pruebas: Conversor de bases numéricas
 
-**Universidad Nacional de Colombia, Sede Medellín**
-**Asignatura:** Testing de software
-**Grupo 13**, proyecto "Conversor de bases numéricas" (Entrega 1: aplicación de consola, Entrega 2: API REST)
+**Universidad Nacional de Colombia, Sede Medellín**  
+--- Testing de software ---  
+**Grupo 13**, proyecto **Conversor de bases numéricas**  
+[Entrega 1: aplicación de consola, Entrega 2: API REST]
 
-| Integrante  
+| Integrantes  
 | --------------------------------- |
 | Julian David Alzate Giraldo |
 | Samuel Alejandro Estepa Estupiñan |
@@ -47,9 +48,20 @@ Reglas del enunciado que más condicionan las pruebas:
 
 ### Las dos entregas
 
-**Entrega 1: aplicación de consola.** Está en Python (unas 230 líneas). `index.py` contiene solo el flujo (menú, pedir datos, mostrar resultados) y la lógica vive en `func/`: `conversions.py` convierte, `verify.py` valida y `prints.py` dibuja el logo y el menú. Esa separación nos permite probar la lógica sin teclado ni pantalla.
+**Entrega 1: aplicación de consola.**  
+Se encuentra escrito en Python (aproximadamente unas 230 líneas).  
+- `index.py` contiene solo el flujo (menú, pedir datos, mostrar resultados),
+- la lógica vive en `func/`:
+  - `conversions.py` convierte,
+  - `verify.py` valida,
+  - `prints.py` dibuja el logo y el menú.  
 
-**Entrega 2: API REST.** La misma aplicación expuesta con FastAPI (unas 275 líneas) más una interfaz web de una sola página que la consume. Todo vive en memoria, sin bases de datos ni servicios externos. Como una API no tiene pantalla ni teclado, cada requisito interactivo se traduce a un endpoint: la pregunta "¿ver los pasos?" (RF-13) es un endpoint aparte que el cliente consulta solo si quiere, y "volver al menú" (RF-16) es la garantía de que cada petición es independiente. Se agregan dos usuarios de prueba con ficha de acceso, un historial por usuario, códigos de estado HTTP y un formato de error uniforme `{"error": "..."}`.
+Esa separación nos permite probar la lógica sin teclado ni pantalla.
+
+**Entrega 2: API REST.**  
+La misma aplicación expuesta con FastAPI (unas 275 líneas) más una interfaz web de una sola página que la consume. 
+
+Todo vive en memoria, sin bases de datos ni servicios externos. Como una API no tiene pantalla ni teclado, cada requisito interactivo se traduce a un endpoint: la pregunta "¿ver los pasos?" (RF-13) es un endpoint aparte que el cliente consulta solo si quiere, y "volver al menú" (RF-16) es la garantía de que cada petición es independiente. Se agregan dos usuarios de prueba con ficha de acceso, un historial por usuario, códigos de estado HTTP y un formato de error uniforme `{"error": "..."}`.
 
 | Método             | Ruta                       | Para qué sirve                                              |
 | ------------------ | -------------------------- | ----------------------------------------------------------- |
@@ -115,7 +127,7 @@ Reglas del enunciado que más condicionan las pruebas:
 | Regresión           | Sí       | Los tres notebooks se repiten completos tras cada ajuste                                                        |
 | Pruebas de mutación | Sí       | Introducimos defectos a propósito y comprobamos que las pruebas fallan                                          |
 
-Dos decisiones del enfoque merecen mención:
+Dos decisiones del enfoque:
 
 - **Entrega 1:** las pruebas llaman a las funciones de `func/` directamente.
 - **Entrega 2:** ninguna prueba llama al código. Todas, incluidas las de caja blanca, envían peticiones HTTP a la API levantada en el equipo y revisan lo que contesta. La caja blanca se diseña leyendo el código, pero se ejecuta con peticiones, y la cobertura se mide dentro del servidor mientras las atiende.
@@ -156,10 +168,10 @@ Los dos riesgos altos, ambos de entrada y salida, recibieron casos de prioridad 
 | Ejecución de pruebas            | Jupyter (ipykernel 7.4.0, nbconvert 7.18.0)                                         |
 | Marco de la API                 | FastAPI 0.168.0, Starlette 1.10.0, uvicorn 0.56.0, Pydantic 2.14.4                  |
 | Verificación de la interfaz web | Node.js 24 (sintaxis) y Firefox 159 sin pantalla (captura)                          |
-| Infraestructura                 | Un computador personal con Linux; sin servidores ni red externa                     |
+| Infraestructura                 | Un computador personal con Linux. No usa servidores ni red externa                  |
 | Presupuesto                     | No aplica: proyecto académico con herramientas libres                               |
 
-Estimación por tareas, de abajo hacia arriba. Las horas son una estimación de planificación que debe ajustarse con el tiempo real del equipo.
+Estimación por tareas, de abajo hacia arriba. Las horas son una estimación.
 
 | ID  | Actividad                                           | Horas | Depende de |
 | --- | --------------------------------------------------- | ----- | ---------- |
@@ -178,7 +190,7 @@ Total estimado: 57 horas.
 
 ## 7. Cronograma
 
-Las fechas de la Entrega 1 salen del historial de Git.
+Las fechas de la entrega salen del historial de Git.
 
 | Hito                                                                             |
 | -------------------------------------------------------------------------------- |
@@ -245,6 +257,8 @@ Los casos de la Entrega 1 se identifican como `CP-nn` (caja negra) y `WB-nn` (ca
 | `decimalTo`                       | Atajo del `0`; bucle con 1 y 4 vueltas; la línea que cambia 10 a 15 por A a F                                                                                                                                                                                                             | WB-01 a WB-04 |
 | Flujo completo                    | Camino con valor distinto de cero y camino del cero por las dos funciones                                                                                                                                                                                                                 | WB-01, WB-02  |
 
+La documentación de los casos para la Entrega 1 se encuentran [aquí](parte1_app/testing/).
+
 ### 8.3 Entrega 2, caja negra por HTTP: 26 pruebas
 
 | Prueba                     | Qué comprueba                                                                                                                                                                        |
@@ -292,6 +306,8 @@ Leímos `logic.py` y `main.py`, listamos cada decisión y para cada una diseñam
 | `HttpWB.wb08`  | Errores HTTP: 405 une los métodos de todas las rutas, y 404                                     | `DELETE /conversiones` y `/conversiones/abc`                                                                                |
 
 Dos caminos del código no se alcanzan por HTTP y no tienen caso: el bucle de suma posicional con cero vueltas (el texto vacío se rechaza antes) y la rama de errores HTTP con códigos distintos de 404 y 405.
+
+La documentación de los casos para la Entrega 2 se encuentran [aquí](parte2_api/testing/).
 
 ---
 
@@ -343,7 +359,8 @@ El notebook de la API levanta el servidor en un puerto libre, ejecuta las prueba
 
 En la Entrega 1 se mide `func/` ejecutando los dos notebooks con `trace`; `index.py` y `prints.py` son flujo y pantalla. En la Entrega 2 `trace` está activo dentro del servidor mientras responde las peticiones HTTP de las pruebas.
 
-**Pruebas de mutación.** Para saber si las pruebas sirven, introdujimos un defecto a la vez, ejecutamos los notebooks y comprobamos que fallaran. Después restauramos el código.
+**Pruebas de mutación.**  
+Para saber si las pruebas sirven, introdujimos un defecto a la vez, ejecutamos los notebooks y comprobamos que fallaran. Después restauramos el código.
 
 | Entrega | Defecto introducido                                                    | ¿Detectado? |
 | ------- | ---------------------------------------------------------------------- | ----------- |
@@ -470,52 +487,40 @@ Acordamos tres criterios antes de decidir si una versión está lista:
 | Hay datos normales, límite, negativos y de error (sección 9)       | Sí                        |
 | Los criterios de parada están definidos y evaluados (sección 13)   | Sí                        |
 
-| Campo               | Valor                        |
-| ------------------- | ---------------------------- |
-| Elaborado por       | [Nombres de los integrantes] |
-| Revisado por        | [Nombre del revisor]         |
-| Aprobado por        | [Nombre del docente]         |
-| Fecha de aprobación | [Fecha]                      |
-| Versión del plan    | 1.0                          |
-
-El plan se mantiene vivo: si cambia el código, hay que actualizar las secciones 10, 11, 12 y 13 y volver a aprobarlas.
-
 ---
 
 ## 15. Conclusiones
 
-**Lo que logramos.** 91 pruebas automáticas que pasan, cobertura completa de sentencias en la lógica de las dos entregas, 13 mutaciones detectadas, 16 verificaciones manuales de la consola, trazabilidad de 17 de 17 requisitos y una API con interfaz web probada solo mediante peticiones HTTP.
+**Lo que logramos.**  
+91 pruebas automáticas que pasan, cobertura completa de sentencias en la lógica de las dos entregas, 13 mutaciones detectadas, 16 verificaciones manuales de la consola, trazabilidad de 17 de 17 requisitos y una API con interfaz web probada solo mediante peticiones HTTP.
 
-**Lo que aprendimos.**
+**Ciertos aprendizajes.**
 
-1. **La cobertura mide ejecución, no corrección.** Una línea ejecutada no es una línea verificada. Por eso, además de medirla, diseñamos los casos por decisión y condición, y comprobamos con mutaciones que las pruebas fallan cuando algo se rompe.
-2. **Lo que el código no automatiza hay que mirarlo.** El flujo de `index.py` (preguntas y/n, mensajes, conteo de sesión) no entra en los notebooks, y la ejecución manual guiada es lo que da confianza sobre él.
-3. **Validar contra el alfabeto de la base es más seguro que delegar en una función genérica.** Comparar cada símbolo con los de la base permite además cumplir RF-05 y nombrar el símbolo que falla.
-4. **Probar por HTTP cambia el diseño.** Aparecen cuestiones que con llamadas directas no existen: el orden entre 401 y 400, la cabecera `Allow` del 405 y la petición previa de CORS.
-5. **Un segundo criterio independiente ayuda.** Comparar con `bin`, `oct` y `hex` de Python evita que la prueba dependa del mismo código que verifica.
+1. **La cobertura mide ejecución, no mide corrección.** Una línea ejecutada no es una línea verificada. Por eso, además de medirla, diseñamos los casos por decisión y condición, y comprobamos con mutaciones que las pruebas fallan cuando algo se rompe.
+2. **Lo que el código no automatiza hay que mirarlo.** El flujo de `index.py` (preguntas y/n, mensajes, conteo de sesión) no entra en los notebooks, y la ejecución manual guiada es lo que da confianza sobre el código.
+3. **Un segundo criterio independiente ayuda.** Comparar con `bin`, `oct` y `hex` de Python evita que la prueba dependa del mismo código que verifica.
 
 **Limitaciones.**
 
-- `index.py` y `prints.py` no tienen pruebas automáticas; se cubren con la ejecución manual guiada.
-- La prueba de límites de RF-08 del notebook de caja negra de la Entrega 1 comprueba una copia de la regla y no el código de `index.py`; la complementan PM-05 y PM-16.
+- `index.py` y `prints.py` no tienen pruebas automáticas. Estas se cubren con la ejecución manual guiada.
 - La interfaz web no tiene pruebas automáticas ni se recorrió a mano con clics (sección 10.3).
-- Las horas de la sección 6 son estimaciones y las notas del FMEA son una propuesta del equipo.
-- La cobertura es de sentencias; no medimos cobertura de ramas.
+- Las horas de la sección 6 son estimaciones y las notas del FMEA son una propuesta.
+- La cobertura es de sentencias. No se midió cobertura de ramas.
 
 ---
 
 ## 16. Herramientas
 
-| Para qué                | Qué usamos                                | En un proyecto de mayor tamaño       |
-| ----------------------- | ----------------------------------------- | ------------------------------------ |
-| Pruebas automáticas     | `unittest` dentro de notebooks de Jupyter | `pytest`, integración continua       |
-| Cobertura               | `trace` y `dis` de la biblioteca estándar | `coverage.py` con cobertura de ramas |
-| Cliente de pruebas HTTP | `urllib` de la biblioteca estándar        | `requests`, `httpx`, Postman         |
-| Servidor de la API      | FastAPI con uvicorn                       | El mismo, con una base de datos real |
-| Validación de contratos | Comprobación propia de campos y tipos     | OpenAPI con un validador de esquemas |
-| Pruebas de mutación     | Cambios manuales y repetición             | `mutmut`, `cosmic-ray`               |
-| Gestión de defectos     | Sección 12 de este documento              | Jira, TestRail                       |
-| Control de versiones    | Git                                       | Git y GitHub                         |
+| Para qué                | Qué usamos                                |
+| ----------------------- | ----------------------------------------- |
+| Pruebas automáticas     | `unittest` dentro de notebooks de Jupyter |
+| Cobertura               | `trace` y `dis` de la biblioteca estándar |
+| Cliente de pruebas HTTP | `urllib` de la biblioteca estándar        |
+| Servidor de la API      | FastAPI con uvicorn                       |
+| Validación de contratos | Comprobación propia de campos y tipos     |
+| Pruebas de mutación     | Cambios manuales y repetición             |
+| Gestión de defectos     | Sección 12 de este documento              |
+| Control de versiones    | Git                                       |
 
 ---
 
