@@ -68,9 +68,8 @@ Se encuentra escrito en Python (aproximadamente unas 230 líneas).
 Esa separación nos permite probar la lógica sin teclado ni pantalla.
 
 **Entrega 2: API REST.**  
-La misma aplicación expuesta con FastAPI (unas 275 líneas) más una interfaz web de una sola página que la consume. 
+La misma aplicación expuesta con FastAPI más una interfaz web de una sola página que la consume. 
 
-Todo vive en memoria, sin bases de datos ni servicios externos. Como una API no tiene pantalla ni teclado, cada requisito interactivo se traduce a un endpoint: la pregunta "¿ver los pasos?" (RF-13) es un endpoint aparte que el cliente consulta solo si quiere, y "volver al menú" (RF-16) es la garantía de que cada petición es independiente. Se agregan dos usuarios de prueba con ficha de acceso, un historial por usuario, códigos de estado HTTP y un formato de error uniforme `{"error": "..."}`.
 
 | Método             | Ruta                       | Para qué sirve                                              |
 | ------------------ | -------------------------- | ----------------------------------------------------------- |
@@ -199,7 +198,6 @@ Total estimado: 57 horas.
 
 ## 7. Cronograma
 
-Las fechas de la entrega salen del historial de Git.
 
 | Hito                                                                             |
 | -------------------------------------------------------------------------------- |
