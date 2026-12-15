@@ -1,12 +1,9 @@
-# Lógica pura del conversor (sin FastAPI ni estado). Reglas: enunciado del grupo 13.
 from collections import deque
 
 LIMIT = 1_000_000
-# Un número de 21 dígitos significativos vale al menos 2**20 = 1.048.576 en cualquier base >= 2.
 MAX_DIGITS = 20
 DIGITS = "0123456789ABCDEF"
 
-# nombre de la base -> (valor de la base, símbolos permitidos)
 BASES = {
     "decimal": (10, DIGITS[:10]),
     "binaria": (2, DIGITS[:2]),
