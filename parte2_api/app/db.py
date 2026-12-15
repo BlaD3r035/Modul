@@ -1,9 +1,8 @@
-# "Base de datos" en memoria y usuarios de prueba. Nada externo.
 import threading
 
 TOKENS = {"ficha-ana": 1, "ficha-beto": 2}  # ficha de acceso -> id de usuario
 
-lock = threading.Lock()  # evita que dos peticiones cambien los datos a la vez
+lock = threading.Lock()
 data = {}
 
 
@@ -18,7 +17,6 @@ def reset():
                 "decimal": 255, "binaria": "11111111", "octal": "377", "hexadecimal": "FF"},
         }
         data["next_id"] = 3
-        # Conversiones realizadas por usuario (RF-17). Borrar o reemplazar no lo cambia.
         data["done"] = {1: 1, 2: 1}
 
 
