@@ -1,4 +1,3 @@
-# conversions flow:  any type  => Decimal  => any other type
 from collections import deque
 
 conversion = {
