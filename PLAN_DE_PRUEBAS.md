@@ -5,6 +5,12 @@
 **Grupo 13**, proyecto **Conversor de bases numéricas**  
 [Entrega 1: aplicación de consola, Entrega 2: API REST]
 
+## Links y notebooks 
+Link del proyecto: https://github.com/BlaD3r035/Modul/
+Link Entrega 1 caja blanca : https://github.com/BlaD3r035/Modul/blob/master/parte1_app/testing/whitebox_tests.ipynb
+Link Entrega 1 caja negra : https://github.com/BlaD3r035/Modul/blob/master/parte1_app/testing/blackbox_tests.ipynb
+Link Entrega 2 : https://github.com/BlaD3r035/Modul/blob/master/parte2_api/testing/api_tests.ipynb
+
 | Integrantes  
 | --------------------------------- |
 | Julian David Alzate Giraldo |
